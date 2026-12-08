@@ -1,7 +1,6 @@
 from collections import namedtuple
 from functools import reduce
 
-
 ALIQUOTA_PADRAO = 0.25
 
 ALIQUOTAS = {
@@ -11,9 +10,6 @@ ALIQUOTAS = {
 }
 
 Item = namedtuple("Item", ["nome", "preco", "categoria", "quantidade"], defaults=[1])
-
-
-# Semana 3
 
 def aliquota(categoria):
     if categoria not in ALIQUOTAS:
