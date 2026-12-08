@@ -1,75 +1,47 @@
-"""
-Semana 2 — O carrinho de compras (Orientação a Objetos: composição)
-
-Complete os trechos marcados com TODO.
-Não altere os nomes da classe e dos métodos: a correção é automática.
-"""
-
 from produtos import ALIQUOTA_PADRAO, Produto
 
 
 class Carrinho:
-    """Guarda produtos e suas quantidades."""
-
     def __init__(self):
-        # Sugestão: um dicionário  nome -> [produto, quantidade]
         self._itens = {}
 
-    def adicionar(self, produto: Produto, quantidade: int = 1) -> None:
-        """
-        - TypeError se produto não for instância de Produto
-        - ValueError se quantidade não for inteiro >= 1
-        - Se já existir produto com o mesmo nome, soma a quantidade
-        """
-        # TODO
-        pass
+    def adicionar(self, produto, quantidade=1):
+        if not isinstance(produto, Produto):
+            raise TypeError("Produto inválido.")
 
-    def remover(self, nome: str) -> None:
-        """Remove o produto inteiro. KeyError se não existir."""
-        # TODO
-        pass
+        if not isinstance(quantidade, int) or isinstance(quantidade, bool) or quantidade < 1:
+            raise ValueError("A quantidade deve ser maior ou igual a 1.")
 
-    def subtotal(self) -> float:
-        """Soma de preco * quantidade (sem impostos)."""
-        # TODO
-        pass
+        if produto.nome in self._itens:
+            item, qtd = self._itens[produto.nome]
+            self._itens[produto.nome] = (item, qtd + quantidade)
+        else:
+            self._itens[produto.nome] = (produto, quantidade)
 
-    def total_impostos(self) -> float:
-        """Soma de produto.imposto() * quantidade."""
-        # TODO
-        pass
+    def remover(self, nome):
+        del self._itens[nome]
 
-    def total(self) -> float:
-        """subtotal() + total_impostos()"""
-        # TODO
-        pass
+    def subtotal(self):
+        total = sum(produto.preco * qtd for produto, qtd in self._itens.values())
+        return round(total, 2)
 
-    def economia(self) -> float:
-        """
-        Quanto o consumidor pagaria A MAIS se todos os produtos
-        tivessem a alíquota padrão:
-            soma de round(preco * ALIQUOTA_PADRAO, 2) * quantidade
-            menos total_impostos()
-        """
-        # TODO
-        pass
+    def total_impostos(self):
+        total = sum(produto.imposto() * qtd for produto, qtd in self._itens.values())
+        return round(total, 2)
 
-    def __len__(self) -> int:
-        """Total de UNIDADES no carrinho."""
-        # TODO
-        pass
+    def total(self):
+        return round(self.subtotal() + self.total_impostos(), 2)
 
-    def __contains__(self, nome: str) -> bool:
-        """Permite: 'Arroz 5kg' in carrinho"""
-        # TODO
-        pass
+    def economia(self):
+        valor_normal = sum(
+            round(produto.preco * ALIQUOTA_PADRAO, 2) * qtd
+            for produto, qtd in self._itens.values()
+        )
 
+        return round(valor_normal - self.total_impostos(), 2)
 
-if __name__ == "__main__":
-    from produtos import ProdutoCestaBasica, ProdutoPadrao
+    def __len__(self):
+        return sum(qtd for produto, qtd in self._itens.values())
 
-    c = Carrinho()
-    c.adicionar(ProdutoCestaBasica("Feijão 1kg", 8.00), 2)
-    c.adicionar(ProdutoPadrao("Chocolate", 10.00))
-    print("Total:", c.total())
-    print("Economia:", c.economia())
+    def __contains__(self, nome):
+        return nome in self._itens
